@@ -1,0 +1,49 @@
+import { createContext, useContext, useState } from 'react';
+// import { ReactNode } from "@tanstack/react-router" 
+import { ReactNode } from 'react';
+
+export interface User {
+    id: string,
+    username: string,
+    password: string;
+    role: string;
+    permission: string[];
+}
+
+interface AuthContextType {
+    user: User | null;
+    login: (userData: User) => void;
+    logout: () => void;
+    hasPermission: (permission: string) => boolean
+}
+export const AuthContext = createContext<AuthContextType | null>(null!);
+
+// export const AuthContext = createContext(null);
+
+export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+
+    const [user, setUser] = useState(null);
+
+    const login = (userData: User) => {
+        setUser(userData);
+    }
+
+    const logout = () => {
+        setUser(null);
+    }
+
+    const hasPermission = (permission: string) => {
+        return user?.permission?.includes(permission) || false;
+    }
+
+    return <AuthContext.Provider value={{ user, login, logout, hasPermission }}> {children} </AuthContext.Provider >
+}
+
+export const useAuth = () => {
+    const context = useContext(AuthContext);
+
+    if (!context) {
+        throw new Error("use auth must be used in authprovider");
+    }
+    return context;
+}
